@@ -13,12 +13,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "프로필 카드 | Frontend Developer",
-  description: "프론트엔드 개발자 프로필 카드 - Vercel 배포 연습",
+  title: "Lo-Fi Studio | Chill & Focus",
+  description: "집중과 휴식을 위한 Lo-Fi 음악 플레이어. 비 오는 창가, 카페, 밤하늘 등 분위기 있는 배경과 함께 음악을 즐기세요.",
+  keywords: ["lo-fi", "music", "chill", "study", "focus", "ambient", "relaxing"],
   openGraph: {
-    title: "프로필 카드 | Frontend Developer",
-    description: "프론트엔드 개발자 프로필 카드",
+    title: "Lo-Fi Studio | Chill & Focus",
+    description: "집중과 휴식을 위한 Lo-Fi 음악 플레이어",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Lo-Fi Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Lo-Fi Studio | Chill & Focus",
+    description: "집중과 휴식을 위한 Lo-Fi 음악 플레이어",
   },
 };
 
