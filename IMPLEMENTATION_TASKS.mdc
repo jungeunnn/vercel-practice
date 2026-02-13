@@ -1,0 +1,420 @@
+# 구현 태스크 상세
+
+## 프로젝트: 개인 프로필 카드 페이지
+
+예상 소요 시간: 약 30~40분
+
+---
+
+## Task 1: Next.js 프로젝트 초기화
+
+### 실행 명령어
+
+```bash
+npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"
+```
+
+### 완료 기준
+- [ ] 프로젝트 파일 생성됨
+- [ ] `npm run dev` 실행 시 localhost:3000 접속 가능
+- [ ] TypeScript, Tailwind CSS 설정 완료
+
+---
+
+## Task 2: 기본 레이아웃 설정
+
+### 파일: `src/app/layout.tsx`
+
+```tsx
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "프로필 카드 | Your Name",
+  description: "프론트엔드 개발자 프로필",
+  openGraph: {
+    title: "프로필 카드 | Your Name",
+    description: "프론트엔드 개발자 프로필",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ko" suppressHydrationWarning>
+      <body className={inter.className}>{children}</body>
+    </html>
+  );
+}
+```
+
+---
+
+## Task 3: 전역 스타일 설정
+
+### 파일: `src/app/globals.css`
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --card-bg: #f5f5f5;
+  --primary: #3b82f6;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card-bg: #1a1a1a;
+  --primary: #60a5fa;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+```
+
+---
+
+## Task 4: 프로필 카드 컴포넌트
+
+### 파일: `src/components/ProfileCard.tsx`
+
+```tsx
+import Image from "next/image";
+
+interface ProfileCardProps {
+  name: string;
+  title: string;
+  description: string;
+  avatarUrl: string;
+  socialLinks: {
+    github?: string;
+    linkedin?: string;
+    email?: string;
+  };
+}
+
+export default function ProfileCard({
+  name,
+  title,
+  description,
+  avatarUrl,
+  socialLinks,
+}: ProfileCardProps) {
+  return (
+    <div className="w-full max-w-md p-8 rounded-2xl bg-[var(--card-bg)] shadow-lg">
+      {/* 프로필 이미지 */}
+      <div className="flex justify-center mb-6">
+        <div className="relative w-32 h-32 rounded-full overflow-hidden ring-4 ring-[var(--primary)]">
+          <Image
+            src={avatarUrl}
+            alt={name}
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+      </div>
+
+      {/* 프로필 정보 */}
+      <div className="text-center mb-6">
+        <h1 className="text-2xl font-bold mb-1">{name}</h1>
+        <p className="text-[var(--primary)] font-medium mb-3">{title}</p>
+        <p className="text-sm opacity-80">{description}</p>
+      </div>
+
+      {/* 소셜 링크 */}
+      <div className="flex justify-center gap-4">
+        {socialLinks.github && (
+          <a
+            href={socialLinks.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-3 rounded-full bg-[var(--background)] hover:bg-[var(--primary)] hover:text-white transition-colors"
+            aria-label="GitHub"
+          >
+            <GithubIcon />
+          </a>
+        )}
+        {socialLinks.linkedin && (
+          <a
+            href={socialLinks.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-3 rounded-full bg-[var(--background)] hover:bg-[var(--primary)] hover:text-white transition-colors"
+            aria-label="LinkedIn"
+          >
+            <LinkedinIcon />
+          </a>
+        )}
+        {socialLinks.email && (
+          <a
+            href={`mailto:${socialLinks.email}`}
+            className="p-3 rounded-full bg-[var(--background)] hover:bg-[var(--primary)] hover:text-white transition-colors"
+            aria-label="Email"
+          >
+            <EmailIcon />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// 아이콘 컴포넌트들
+function GithubIcon() {
+  return (
+    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+    </svg>
+  );
+}
+
+function LinkedinIcon() {
+  return (
+    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+
+function EmailIcon() {
+  return (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+    </svg>
+  );
+}
+```
+
+---
+
+## Task 5: 다크모드 토글 컴포넌트
+
+### 파일: `src/components/ThemeToggle.tsx`
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+export default function ThemeToggle() {
+  const [isDark, setIsDark] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const savedTheme = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    
+    if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+      setIsDark(true);
+      document.documentElement.classList.add("dark");
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = !isDark;
+    setIsDark(newTheme);
+    
+    if (newTheme) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  };
+
+  if (!mounted) {
+    return <div className="w-12 h-12" />; // Placeholder for SSR
+  }
+
+  return (
+    <button
+      onClick={toggleTheme}
+      className="p-3 rounded-full bg-[var(--card-bg)] hover:scale-110 transition-transform"
+      aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
+    >
+      {isDark ? (
+        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      ) : (
+        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      )}
+    </button>
+  );
+}
+```
+
+---
+
+## Task 6: 메인 페이지 구성
+
+### 파일: `src/app/page.tsx`
+
+```tsx
+import ProfileCard from "@/components/ProfileCard";
+import ThemeToggle from "@/components/ThemeToggle";
+
+export default function Home() {
+  // 환경변수 또는 하드코딩된 값 사용
+  const profileData = {
+    name: "홍길동",
+    title: "Frontend Developer",
+    description: "React, Next.js, TypeScript를 활용한 웹 개발을 하고 있습니다.",
+    avatarUrl: "https://avatars.githubusercontent.com/u/0?v=4", // GitHub 기본 아바타 또는 실제 URL
+    socialLinks: {
+      github: process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com",
+      linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL,
+      email: "your-email@example.com",
+    },
+  };
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center p-4">
+      {/* 테마 토글 - 우상단 고정 */}
+      <div className="fixed top-4 right-4">
+        <ThemeToggle />
+      </div>
+
+      {/* 프로필 카드 */}
+      <ProfileCard {...profileData} />
+
+      {/* 푸터 */}
+      <footer className="mt-8 text-sm opacity-50">
+        Deployed with Vercel
+      </footer>
+    </main>
+  );
+}
+```
+
+---
+
+## Task 7: 환경변수 파일 생성
+
+### 파일: `.env.local`
+
+```env
+# 클라이언트에서 접근 가능한 환경변수 (NEXT_PUBLIC_ 접두사)
+NEXT_PUBLIC_GITHUB_URL=https://github.com/your-username
+NEXT_PUBLIC_LINKEDIN_URL=https://linkedin.com/in/your-profile
+
+# 서버에서만 접근 가능한 환경변수 (예시)
+# API_SECRET_KEY=your-secret-key
+```
+
+### 파일: `.env.example` (커밋용 템플릿)
+
+```env
+NEXT_PUBLIC_GITHUB_URL=
+NEXT_PUBLIC_LINKEDIN_URL=
+```
+
+---
+
+## Task 8: next.config.ts 이미지 도메인 설정
+
+### 파일: `next.config.ts`
+
+```typescript
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com",
+      },
+      // 필요한 다른 이미지 호스트 추가
+    ],
+  },
+};
+
+export default nextConfig;
+```
+
+---
+
+## Task 9: Git 커밋 및 Push
+
+### 명령어 순서
+
+```bash
+# 1. 변경사항 확인
+git status
+
+# 2. 스테이징
+git add .
+
+# 3. 커밋
+git commit -m "feat: 프로필 카드 페이지 초기 구현
+
+- Next.js 15 + TypeScript + Tailwind CSS 셋업
+- 프로필 카드 컴포넌트 구현
+- 다크/라이트 모드 토글 구현
+- 환경변수 설정"
+
+# 4. 푸시
+git push origin main
+```
+
+---
+
+## Task 10: Vercel 배포
+
+### 단계별 가이드
+
+1. **Vercel 접속**: https://vercel.com
+2. **GitHub 로그인**
+3. **Add New → Project**
+4. **Import `vercel-practice` 레포**
+5. **환경변수 설정** (선택):
+   - `NEXT_PUBLIC_GITHUB_URL`
+   - `NEXT_PUBLIC_LINKEDIN_URL`
+6. **Deploy 클릭**
+7. **배포 완료 후 URL 확인**
+
+---
+
+## 완료 체크리스트
+
+- [ ] Task 1: Next.js 프로젝트 생성
+- [ ] Task 2: 레이아웃 설정
+- [ ] Task 3: 전역 스타일 설정
+- [ ] Task 4: ProfileCard 컴포넌트
+- [ ] Task 5: ThemeToggle 컴포넌트
+- [ ] Task 6: 메인 페이지 구성
+- [ ] Task 7: 환경변수 설정
+- [ ] Task 8: next.config 이미지 설정
+- [ ] Task 9: Git Push
+- [ ] Task 10: Vercel 배포
+
+---
+
+## 배포 완료 후
+
+배포된 URL을 팀에 공유하고, 아래 내용 피드백:
+
+1. 배포 소요 시간
+2. 빌드 로그에서 확인한 내용
+3. Vercel 사용 경험 (좋았던 점 / 개선점)
